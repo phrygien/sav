@@ -11,58 +11,68 @@
         ->take(2)
         ->map(fn ($word) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($word, 0, 1)))
         ->implode('');
+
+    // Liens de navigation : une seule source pour l'en-tête (desktop) et la sidebar (mobile)
+    $links = [
+        ['label' => 'Toutes les demandes',     'route' => route('kanban')],
+        ['label' => 'Retour & Retractations',  'route' => route('kanban.retour.retractation')],
+        ['label' => "Changement d'adresse",    'route' => route('kanban.changement.adresse')],
+        ['label' => 'Invertion de colis',      'route' => route('kanban.invertion.colis')],
+        ['label' => 'Tickets redondants',      'route' => route('tiket.redondant')],
+    ];
 @endphp
 
-<flux:header class="sticky top-0 z-20 bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-700">
+<flux:header class="sticky top-0 z-20 h-14 gap-1 border-b border-zinc-200 bg-zinc-50/90 backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/90">
     <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
-    {{-- Logo texte « SAV CosmIA » : le I est remplacé par une ampoule --}}
-    <a href="{{ route('kanban') }}" wire:navigate aria-label="SAV CosmIA" class="max-lg:hidden mr-4 inline-flex items-center text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
-        <span class="text-amber-500">Cosm</span>
-        <span class="ml-2 inline-flex items-center">
-            IA
-        </span>
+    {{-- Logo texte « CosmIA » --}}
+    <a href="{{ route('kanban') }}" wire:navigate aria-label="CosmIA" class="mr-2 inline-flex items-center text-lg font-extrabold tracking-tight text-zinc-900 dark:text-white max-lg:hidden">
+        <span class="text-amber-500">Cosm</span><span>IA</span>
     </a>
-    <flux:separator vertical class="my-2 mx-2" />
 
-    <flux:navbar class="max-lg:hidden">
+    <flux:separator vertical class="mx-2 my-3 max-lg:hidden" />
+
+    <flux:navbar class="-mb-px max-lg:hidden">
         @can('manage-access')
             <flux:navbar.item href="{{ route('dashboard') }}" wire:navigate>Dashboard</flux:navbar.item>
         @endcan
-        <flux:navbar.item href="{{ route('kanban') }}" wire:navigate>Toutes les demandes</flux:navbar.item>
-        <flux:navbar.item href="{{ route('kanban.retour.retractation') }}" wire:navigate>Retour & Retractations</flux:navbar.item>
-        <flux:navbar.item href="{{ route('kanban.changement.adresse') }}" wire:navigate>Changement d'adresse</flux:navbar.item>
-        <flux:navbar.item href="{{ route('kanban.invertion.colis') }}" wire:navigate>Invertion de colis</flux:navbar.item>
-        <flux:navbar.item href="{{ route('tiket.redondant') }}" wire:navigate>Tickets redondants</flux:navbar.item>
+
+        @foreach ($links as $link)
+            <flux:navbar.item href="{{ $link['route'] }}" wire:navigate>{{ $link['label'] }}</flux:navbar.item>
+        @endforeach
     </flux:navbar>
 
     <flux:spacer />
+
     @auth
         @can('manage-access')
-            <flux:dropdown>
-                <flux:navbar.item icon:trailing="chevron-down">Accès & Sécurité</flux:navbar.item>
+            <flux:dropdown position="bottom" align="end">
+                <flux:navbar.item icon:trailing="chevron-down" class="max-sm:hidden">Accès & Sécurité</flux:navbar.item>
 
                 <flux:navmenu>
-                    <flux:navmenu.item href="{{ route('users.list') }}" wire:navigate icon="users">
+                    <flux:navmenu.item href="{{ route('users.list') }}" wire:navigate>
                         Utilisateurs
                     </flux:navmenu.item>
 
                     @can('create-user')
-                        <flux:navmenu.item href="{{ route('users.create') }}" wire:navigate icon="user-plus">
+                        <flux:navmenu.item href="{{ route('users.create') }}" wire:navigate>
                             Ajouter un utilisateur
                         </flux:navmenu.item>
                     @endcan
                 </flux:navmenu>
             </flux:dropdown>
 
-            <flux:separator vertical class="my-2 mx-2" />
+            <flux:separator vertical class="mx-2 my-3 max-sm:hidden" />
         @endcan
-            <flux:radio.group x-data variant="segmented" x-model="$flux.appearance">
-                <flux:radio value="light" icon="sun"></flux:radio>
-                <flux:radio value="dark" icon="moon"></flux:radio>
-                <flux:radio value="system" icon="computer-desktop"></flux:radio>
-            </flux:radio.group>
-            <flux:separator vertical class="my-2 mx-2" />
+
+        <flux:radio.group x-data variant="segmented" size="sm" x-model="$flux.appearance" class="max-sm:hidden">
+            <flux:radio value="light" icon="sun" />
+            <flux:radio value="dark" icon="moon" />
+            <flux:radio value="system" icon="computer-desktop" />
+        </flux:radio.group>
+
+        <flux:separator vertical class="mx-2 my-3" />
+
         <flux:dropdown position="bottom" align="end">
             <flux:profile
                 :initials="$initials"
@@ -84,7 +94,7 @@
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
+                    <flux:menu.item as="button" type="submit" class="w-full">
                         {{ __('Log out') }}
                     </flux:menu.item>
                 </form>
@@ -93,56 +103,51 @@
     @endauth
 </flux:header>
 
-<flux:sidebar sticky collapsible="mobile" class="lg:hidden bg-zinc-50 dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-700">
+<flux:sidebar sticky collapsible="mobile" class="border-r border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 lg:hidden">
     <flux:sidebar.header>
         {{-- Même logo que l'en-tête --}}
-        <a href="{{ route('kanban') }}" wire:navigate aria-label="SAV CosmIA" class="inline-flex items-center text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
-            <span class="text-amber-500">SAV</span>
-            <span class="ml-2 inline-flex items-center">
-                Cosm<svg viewBox="0 0 24 34" xmlns="http://www.w3.org/2000/svg" class="mx-px h-[1.25em] w-auto" aria-hidden="true">
-                    <circle cx="12" cy="12" r="11" fill="#fbbf24" opacity=".18">
-                        <animate attributeName="opacity" values=".12;.3;.12" dur="2.4s" repeatCount="indefinite"/>
-                    </circle>
-                    <path d="M12 2.5 a8.5 8.5 0 0 1 4.8 15.5 c-.9.7-1.3 1.6-1.3 2.7 v.8 h-7 v-.8 c0-1.1-.4-2-1.3-2.7 A8.5 8.5 0 0 1 12 2.5z" fill="#fbbf24"/>
-                    <path d="M8 8.5 a5 5 0 0 1 3-3" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".7"/>
-                    <path d="M9.8 20 v-4.5 l2.2 2.2 l2.2 -2.2 V20" stroke="#92400e" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <animate attributeName="opacity" values="1;.65;1;.85;1" dur="2.4s" repeatCount="indefinite"/>
-                    </path>
-                    <rect x="8" y="21.8" width="8" height="2.6" rx="1" fill="currentColor" opacity=".85"/>
-                    <rect x="8.4" y="25" width="7.2" height="2.6" rx="1" fill="currentColor" opacity=".7"/>
-                    <path d="M9.6 28.2 h4.8 a2.4 2.4 0 0 1 -4.8 0z" fill="currentColor" opacity=".85"/>
-                </svg>A
-            </span>
+        <a href="{{ route('kanban') }}" wire:navigate aria-label="CosmIA" class="inline-flex items-center text-lg font-extrabold tracking-tight text-zinc-900 dark:text-white">
+            <span class="text-amber-500">Cosm</span><span>IA</span>
         </a>
 
         <flux:sidebar.collapse class="in-data-flux-sidebar-on-desktop:not-in-data-flux-sidebar-collapsed-desktop:-mr-2" />
     </flux:sidebar.header>
 
     <flux:sidebar.nav>
-        <flux:sidebar.item icon="home" href="{{ route('kanban') }}" wire:navigate>Toutes les demandes</flux:sidebar.item>
-        <flux:sidebar.item icon="arrow-uturn-left" href="{{ route('kanban.retour.retractation') }}" wire:navigate>Retour & Retractations</flux:sidebar.item>
-        <flux:sidebar.item icon="inbox" href="{{ route('kanban.changement.adresse') }}" wire:navigate>Changement d'adresse</flux:sidebar.item>
-        <flux:sidebar.item icon="document-text" href="{{ route('kanban.invertion.colis') }}" wire:navigate>Invertion colis</flux:sidebar.item>
-        <flux:sidebar.item icon="calendar" href="{{ route('tiket.redondant') }}" wire:navigate>Tickets redondants</flux:sidebar.item>
+        @can('manage-access')
+            <flux:sidebar.item href="{{ route('dashboard') }}" wire:navigate>Dashboard</flux:sidebar.item>
+        @endcan
+
+        @foreach ($links as $link)
+            <flux:sidebar.item href="{{ $link['route'] }}" wire:navigate>{{ $link['label'] }}</flux:sidebar.item>
+        @endforeach
     </flux:sidebar.nav>
 
     @can('manage-access')
         <flux:sidebar.group expandable heading="Accès & Sécurité" class="grid">
-            <flux:sidebar.item icon="users" href="{{ route('users.list') }}" wire:navigate>Utilisateurs</flux:sidebar.item>
+            <flux:sidebar.item href="{{ route('users.list') }}" wire:navigate>Utilisateurs</flux:sidebar.item>
 
             @can('create-user')
-                <flux:sidebar.item icon="user-plus" href="{{ route('users.create') }}" wire:navigate>
+                <flux:sidebar.item href="{{ route('users.create') }}" wire:navigate>
                     Ajouter un utilisateur
                 </flux:sidebar.item>
             @endcan
-
         </flux:sidebar.group>
     @endcan
 
     <flux:sidebar.spacer />
 
+    {{-- Thème : masqué dans l'en-tête sur mobile, donc disponible ici --}}
+    <div class="px-2 sm:hidden">
+        <flux:radio.group x-data variant="segmented" size="sm" x-model="$flux.appearance">
+            <flux:radio value="light" icon="sun" />
+            <flux:radio value="dark" icon="moon" />
+            <flux:radio value="system" icon="computer-desktop" />
+        </flux:radio.group>
+    </div>
+
     <flux:sidebar.nav>
-        <flux:sidebar.item icon="cog-6-tooth" href="#">Settings</flux:sidebar.item>
+        <flux:sidebar.item href="#">Settings</flux:sidebar.item>
     </flux:sidebar.nav>
 
     @auth

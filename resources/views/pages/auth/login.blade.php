@@ -5,9 +5,19 @@
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
+        <!-- Passkey -->
         <x-passkey-verify />
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
+        <flux:separator :text="__('or')" />
+
+        <form
+            method="POST"
+            action="{{ route('login.store') }}"
+            class="flex flex-col gap-6"
+            x-data="{ submitting: false }"
+            x-on:submit="submitting = true"
+            x-on:pageshow.window="submitting = false"
+        >
             @csrf
 
             <!-- Email Address -->
@@ -16,44 +26,65 @@
                 :label="__('Email address')"
                 :value="old('email')"
                 type="email"
+                inputmode="email"
                 required
                 autofocus
-                autocomplete="email"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
                 placeholder="email@example.com"
+                class:input="h-12 text-base"
             />
 
             <!-- Password -->
-            <div class="relative">
+            <flux:field>
+                <div class="mb-3 flex items-center justify-between">
+                    <flux:label>{{ __('Password') }}</flux:label>
+
+                    @if (Route::has('password.request'))
+                        <flux:link class="text-sm" :href="route('password.request')" wire:navigate>
+                            {{ __('Forgot your password?') }}
+                        </flux:link>
+                    @endif
+                </div>
+
                 <flux:input
                     name="password"
-                    :label="__('Password')"
                     type="password"
                     required
                     autocomplete="current-password"
                     :placeholder="__('Password')"
                     viewable
+                    class:input="h-12 text-base"
                 />
 
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
-                @endif
-            </div>
+                <flux:error name="password" />
+            </flux:field>
 
             <!-- Remember Me -->
             <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
 
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
-            </div>
+            <!-- Submit -->
+            <flux:button
+                variant="primary"
+                type="submit"
+                class="h-12 w-full text-base"
+                data-test="login-button"
+                x-bind:disabled="submitting"
+            >
+                <span x-show="!submitting">{{ __('Log in') }}</span>
+                <span x-show="submitting" x-cloak class="inline-flex items-center gap-2">
+                    <flux:icon.loading class="size-4" />
+                    {{ __('Logging in...') }}
+                </span>
+            </flux:button>
         </form>
 
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-        </div>
+        @if (Route::has('register'))
+            <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
+                <span>{{ __('Don\'t have an account?') }}</span>
+                <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
+            </div>
+        @endif
     </div>
 </x-layouts::auth>

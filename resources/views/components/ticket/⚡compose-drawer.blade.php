@@ -693,7 +693,7 @@ new class extends Component
                             placeholder="{{ __('Rédigez votre réponse au client…') }}"
                             @keydown.ctrl.enter.prevent="$wire.set('showSendModal', true)"
                             @keydown.meta.enter.prevent="$wire.set('showSendModal', true)"
-                            class="block min-h-[14rem] w-full resize-y border-0 bg-transparent px-4 py-3 text-sm leading-relaxed text-zinc-900 outline-none placeholder:text-zinc-400 focus:ring-0 dark:text-white"
+                            class="block min-h-[20rem] w-full resize-y border-0 bg-transparent px-4 py-3 text-sm leading-relaxed text-zinc-900 outline-none placeholder:text-zinc-400 focus:ring-0 dark:text-white"
                         ></textarea>
 
                         {{-- Message original du client : citation repliée sous l'éditeur --}}
@@ -917,10 +917,10 @@ new class extends Component
 
                 <div class="flex shrink-0 items-center gap-2">
                     <flux:modal.close>
-                        <flux:button variant="ghost">{{ __('Annuler') }}</flux:button>
+                        <flux:button variant="danger">{{ __('Annuler') }}</flux:button>
                     </flux:modal.close>
 
-                    <flux:button variant="primary" icon="paper-airplane" wire:click="$set('showSendModal', true)">
+                    <flux:button variant="primary" wire:click="$set('showSendModal', true)">
                         {{ __('Envoyer') }}
                     </flux:button>
                 </div>
@@ -951,11 +951,11 @@ new class extends Component
                     </div>
 
                     <div class="flex shrink-0 items-center gap-2">
-                        <flux:button variant="filled" wire:click="$set('showSendModal', false)" wire:loading.attr="disabled" wire:target="reply">
+                        <flux:button variant="danger" wire:click="$set('showSendModal', false)" wire:loading.attr="disabled" wire:target="reply">
                             {{ __('Revenir') }}
                         </flux:button>
 
-                        <flux:button variant="primary" color="green" wire:click="reply" wire:loading.attr="disabled" wire:target="reply">
+                        <flux:button variant="primary" wire:click="reply" wire:loading.attr="disabled" wire:target="reply">
                             <span wire:loading.remove wire:target="reply">{{ __('Envoyer maintenant') }}</span>
                             <span wire:loading wire:target="reply">{{ __('Envoi en cours…') }}</span>
                         </flux:button>

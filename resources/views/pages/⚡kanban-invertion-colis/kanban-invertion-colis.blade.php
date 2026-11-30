@@ -21,41 +21,39 @@
         <livewire:distribution />
     @endif
 
-    {{-- Panneau gris clair : équipe + filtres dans une carte blanche --}}
-    <div class="mb-6 rounded-2xl border border-zinc-200/70 bg-zinc-50 px-[3px] pb-[3px] dark:border-zinc-700/50 dark:bg-zinc-900/60">
-        {{-- En-tête : titre coloré + description grise --}}
-        <div class="space-y-1 px-4 pb-3 pt-3">
-            <div class="text-xs font-semibold uppercase tracking-wide text-purple-600 dark:text-purple-400">{{ __('Equipes') }}</div>
+    {{-- Barre équipe + filtres (compacte, une seule ligne sur lg) --}}
+    <div class="mb-4 rounded-xl border border-zinc-200/70 bg-zinc-50 p-[3px] dark:border-zinc-700/50 dark:bg-zinc-900/60">
+        <div class="flex flex-col gap-2 rounded-lg border border-zinc-300/70 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800 lg:flex-row lg:items-center lg:justify-between">
+            {{-- Gauche : titre + compteur, avatars, mes tickets --}}
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <div class="flex items-baseline gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wide text-purple-600 dark:text-purple-400">{{ __('Equipes') }}</span>
 
-            @if ($ready)
-                <flux:text class="m-0! text-xs leading-snug! text-zinc-500! dark:text-zinc-400!">
-                    {{ count($users) }} {{ count($users) > 1 ? __('membres') : __('membre') }}
-                </flux:text>
-            @else
-                <div class="h-3 w-16 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700"></div>
-            @endif
-        </div>
+                    @if ($ready)
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400">
+                            {{ count($users) }} {{ count($users) > 1 ? __('membres') : __('membre') }}
+                        </span>
+                    @else
+                        <span class="inline-block h-3 w-14 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700"></span>
+                    @endif
+                </div>
 
-        {{-- Carte blanche : équipe à gauche, filtres à droite (empilé sur mobile, ligne à partir de lg) --}}
-        <div class="flex flex-col gap-4 rounded-xl border border-zinc-300/70 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800 lg:flex-row lg:items-center lg:justify-between">
-            {{-- Liste d'équipe + mes tickets --}}
-            <div class="flex flex-wrap items-center gap-3">
                 @if ($ready)
                     <flux:avatar.group class="**:ring-white dark:**:ring-zinc-800">
                         @foreach (collect($users)->take(3) as $uid => $uname)
-                            <flux:avatar size="sm" tooltip :name="$uname" :color="$this->colorForName($uname)" />
+                            <flux:avatar size="xs" tooltip :name="$uname" :color="$this->colorForName($uname)" />
                         @endforeach
 
                         @if (count($users) > 3)
-                            <flux:avatar size="sm">{{ count($users) - 3 }}+</flux:avatar>
+                            <flux:avatar size="xs">{{ count($users) - 3 }}+</flux:avatar>
                         @endif
                     </flux:avatar.group>
                 @else
                     {{-- Squelette avatars --}}
                     <div class="flex -space-x-2 animate-pulse">
-                        <div class="size-8 rounded-full bg-zinc-200 ring-2 ring-white dark:bg-zinc-700 dark:ring-zinc-800"></div>
-                        <div class="size-8 rounded-full bg-zinc-200 ring-2 ring-white dark:bg-zinc-700 dark:ring-zinc-800"></div>
-                        <div class="size-8 rounded-full bg-zinc-200 ring-2 ring-white dark:bg-zinc-700 dark:ring-zinc-800"></div>
+                        <div class="size-6 rounded-full bg-zinc-200 ring-2 ring-white dark:bg-zinc-700 dark:ring-zinc-800"></div>
+                        <div class="size-6 rounded-full bg-zinc-200 ring-2 ring-white dark:bg-zinc-700 dark:ring-zinc-800"></div>
+                        <div class="size-6 rounded-full bg-zinc-200 ring-2 ring-white dark:bg-zinc-700 dark:ring-zinc-800"></div>
                     </div>
                 @endif
 
@@ -79,8 +77,8 @@
                 </flux:button>
             </div>
 
-            {{-- Barre d'outils : colonne sur mobile, wrap sur tablette, ligne sur desktop --}}
-            <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap">
+            {{-- Droite : filtres (colonne sur mobile, wrap sur tablette, ligne sur desktop) --}}
+            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap">
                 <div class="flex w-full gap-2 sm:w-auto">
                     <flux:select wire:model.live="labelId" size="sm" class="flex-1 sm:w-48 sm:flex-none" disabled>
                         <flux:select.option value="">{{ __('Toutes catégories') }}</flux:select.option>
@@ -100,7 +98,7 @@
 
                 {{-- Segmenté par projet --}}
                 @if ($ready)
-                    <div class="flex w-full items-center gap-1 overflow-x-auto rounded-lg bg-zinc-100 p-1 dark:bg-zinc-700/60 sm:w-auto">
+                    <div class="flex w-full items-center gap-1 overflow-x-auto rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-700/60 sm:w-auto">
                         @foreach ($segments as $id => $label)
                             <button
                                 type="button"
@@ -116,7 +114,7 @@
                         @endforeach
                     </div>
                 @else
-                    <div class="h-9 w-full animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-700 sm:w-56"></div>
+                    <div class="h-8 w-full animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-700 sm:w-56"></div>
                 @endif
             </div>
         </div>
@@ -165,7 +163,7 @@
             wire:target="setProject,labelId,search,toggleMine,filterByUser"
             class="snap-x snap-mandatory overflow-x-auto pb-4 transition-opacity sm:snap-none"
         >
-            <div class="flex h-[calc(100dvh-17rem)] min-h-96 w-max gap-6 sm:w-full">
+            <div class="flex h-[calc(100dvh-14rem)] min-h-96 w-max gap-6 sm:w-full">
                 @foreach ($this::STATUSES as $status => $meta)
                     @php
                         $column    = $columns[$status] ?? ['tickets' => [], 'page' => 1, 'lastPage' => 1, 'total' => 0, 'error' => null];
@@ -195,7 +193,7 @@
                             "
                         >
                             {{-- En-tête de colonne (fixe) : titre coloré + description grise --}}
-                            <div class="shrink-0 space-y-1 px-6 pb-4 pt-5">
+                            <div class="shrink-0 space-y-1 px-5 pb-3 pt-4">
                                 <div class="flex min-w-0 items-center gap-2 text-sm font-medium {{ $theme['accent'] }}">
                                     <span class="size-2 shrink-0 rounded-full {{ $theme['dot'] }}"></span>
                                     <span class="truncate">{{ $meta['title'] }}</span>
@@ -210,22 +208,22 @@
                                 @endif
                             </div>
 
-                            {{-- Carte blanche : liste scrollable --}}
+                            {{-- Carte blanche : liste scrollable (espace entre cards : gap-4) --}}
                             <div class="flex min-h-16 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain rounded-xl border border-zinc-300/70 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800">
                                 @if (! $ready)
                                     {{-- Squelettes de cartes pendant le chargement initial (4 par statut) --}}
                                     @foreach (range(1, 4) as $i)
-                                        <div wire:key="skeleton-{{ $status }}-{{ $i }}" class="shrink-0 animate-pulse rounded-2xl border border-zinc-200/70 bg-zinc-50 px-[3px] pb-[3px] dark:border-zinc-700/50 dark:bg-zinc-900/60">
-                                            <div class="space-y-2 px-4 pb-3 pt-3">
-                                                <div class="h-4 w-20 rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                                        <div wire:key="skeleton-{{ $status }}-{{ $i }}" class="shrink-0 animate-pulse rounded-xl border border-zinc-200/70 bg-zinc-50 px-[3px] pb-[3px] dark:border-zinc-700/50 dark:bg-zinc-900/60">
+                                            <div class="flex items-center justify-between px-3 py-1.5">
                                                 <div class="h-3 w-2/3 rounded bg-zinc-200 dark:bg-zinc-700"></div>
                                             </div>
-                                            <div class="flex items-center justify-between gap-3 rounded-xl border border-zinc-300/70 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800">
-                                                <div class="w-3/5 space-y-2">
-                                                    <div class="h-4 w-full rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                                            <div class="flex items-center justify-between gap-3 rounded-lg border border-zinc-300/70 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-800">
+                                                <div class="w-3/5 space-y-1.5">
+                                                    <div class="h-3 w-full rounded bg-zinc-200 dark:bg-zinc-700"></div>
                                                     <div class="h-3 w-1/2 rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                                                    <div class="h-3 w-2/3 rounded bg-zinc-200 dark:bg-zinc-700"></div>
                                                 </div>
-                                                <div class="h-7 w-20 rounded-lg bg-zinc-200 dark:bg-zinc-700"></div>
+                                                <div class="h-6 w-16 rounded-lg bg-zinc-200 dark:bg-zinc-700"></div>
                                             </div>
                                         </div>
                                     @endforeach
@@ -241,10 +239,14 @@
                                             $assigneeId   = isset($card['assignee_id']) ? (int) $card['assignee_id'] : null;
                                             $assigneeName = $card['assignee'] ?? ($assigneeId ? ($users[$assigneeId] ?? null) : null);
 
+                                            // Email du client (adapter le nom du champ selon l'API)
+                                            $clientEmail = $card['client_email'] ?? $card['email'] ?? null;
+
                                             $title = $card['label'] ?: $card['num'];
                                             $ref   = collect([
-                                            $card['label'] ? $card['num'] : null,
-                                            $card['order'] ? __('Cmd') . ' ' . $card['order'] : null,
+                                                $card['label'] ? $card['num'] : null,
+                                                $card['order'] ? __('Cmd') . ' ' . $card['order'] : null,
+                                                $card['date'] ? $card['date'] . ($card['time'] ? ' ' . $card['time'] : '') : null,
                                             ])->filter()->implode(' • ');
                                         @endphp
 
@@ -264,49 +266,49 @@
                                             "
                                             @dragend="dragging = null; from = null; over = null"
                                             :class="dragging === @js($card['id']) && 'opacity-40'"
-                                            class="group shrink-0 cursor-pointer rounded-2xl border border-zinc-200/70 bg-zinc-50 px-[3px] pb-[3px] transition focus-visible:outline-2 focus-visible:outline-blue-500 active:cursor-grabbing dark:border-zinc-700/50 dark:bg-zinc-900/60"
+                                            class="group shrink-0 cursor-pointer rounded-xl border border-zinc-200/70 bg-zinc-50 px-[3px] pb-[3px] transition focus-visible:outline-2 focus-visible:outline-blue-500 active:cursor-grabbing dark:border-zinc-700/50 dark:bg-zinc-900/60"
                                         >
-                                            {{-- En-tête : catégorie + badges, puis référence, puis date de création --}}
-                                            <div class="space-y-1 px-4 pb-3 pt-3">
-                                                <div class="flex items-center justify-between gap-3">
-                                                    <div class="min-w-0 truncate text-xs font-semibold uppercase tracking-wide {{ $theme['accent'] }}">{{ $title }}</div>
+                                            {{-- EN-TÊTE (1 ligne) : catégorie • référence • commande • date, badges à droite --}}
+                                            <div class="flex items-center justify-between gap-2 px-3 py-1.5">
+                                                <div class="flex min-w-0 flex-1 items-baseline gap-2" title="{{ $title }}{{ $ref !== '' ? ' • ' . $ref : '' }}">
+                                                    <span class="max-w-[55%] shrink-0 truncate text-xs font-semibold uppercase tracking-wide {{ $theme['accent'] }}">{{ $title }}</span>
 
-                                                    @if ($card['attention'] || ($projectId === 'all' && $card['project']))
-                                                        <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
-                                                            @if ($card['attention'])
-                                                                <flux:badge color="amber" size="sm" icon="chat-bubble-left-ellipsis">
-                                                                    {{ __('Client a répondu') }}
-                                                                </flux:badge>
-                                                            @endif
-
-                                                            @if ($projectId === 'all' && $card['project'])
-                                                                <flux:badge color="zinc" size="sm">{{ $card['project'] }}</flux:badge>
-                                                            @endif
-                                                        </div>
+                                                    @if ($ref !== '')
+                                                        <span class="min-w-0 truncate text-[11px] leading-none text-zinc-400 dark:text-zinc-500">{{ $ref }}</span>
                                                     @endif
                                                 </div>
 
-                                                @if ($ref !== '')
-                                                    <flux:text class="m-0! text-xs leading-snug! text-zinc-500! dark:text-zinc-400!">{{ $ref }}</flux:text>
-                                                @endif
+                                                @if ($card['attention'] || ($projectId === 'all' && $card['project']))
+                                                    <div class="flex shrink-0 items-center justify-end gap-1">
+                                                        @if ($card['attention'])
+                                                            <flux:badge color="amber" size="sm" icon="chat-bubble-left-ellipsis" inset="top bottom">
+                                                                {{ __('Client a répondu') }}
+                                                            </flux:badge>
+                                                        @endif
 
-                                                @if ($card['date'])
-                                                    <flux:text class="m-0! whitespace-nowrap text-xs italic leading-snug! text-zinc-400! dark:text-zinc-500!">
-                                                        {{ __('Créé le') }} {{ $card['date'] }}@if ($card['time']) {{ __('à') }} {{ $card['time'] }}@endif
-                                                    </flux:text>
+                                                        @if ($projectId === 'all' && $card['project'])
+                                                            <flux:badge color="zinc" size="sm" inset="top bottom">{{ $card['project'] }}</flux:badge>
+                                                        @endif
+                                                    </div>
                                                 @endif
                                             </div>
 
-                                            {{-- Carte blanche : texte à gauche, actions (boutons outline) à droite --}}
-                                            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-300/70 bg-white px-4 py-3 transition group-hover:border-zinc-400/70 dark:border-zinc-700 dark:bg-zinc-800 dark:group-hover:border-zinc-600">
-                                                <div class="min-w-0 flex-1 basis-32 space-y-0.5">
-                                                    <flux:heading class="m-0! break-words text-sm! font-medium! leading-snug! text-zinc-900! dark:text-white!">{{ $card['subject'] ?: __('(sans objet)') }}</flux:heading>
+                                            {{-- CORPS : titre (sujet) + client + email à gauche, actions à droite --}}
+                                            <div class="flex items-center justify-between gap-2 rounded-lg border border-zinc-300/70 bg-white px-3 py-1.5 transition group-hover:border-zinc-400/70 dark:border-zinc-700 dark:bg-zinc-800 dark:group-hover:border-zinc-600">
+                                                <div class="min-w-0 flex-1">
+                                                    <flux:heading class="m-0! line-clamp-2 break-words text-sm! font-semibold! leading-snug! text-zinc-900! dark:text-white!" title="{{ $card['subject'] }}">{{ $card['subject'] ?: __('(sans objet)') }}</flux:heading>
 
-                                                    <flux:text class="m-0! line-clamp-2 text-xs leading-snug! text-zinc-400! dark:text-zinc-500!">{{ $card['client'] }}</flux:text>
+                                                    @if ($card['client'])
+                                                        <flux:text class="m-0! truncate text-xs leading-tight! text-zinc-500! dark:text-zinc-400!" title="{{ $card['client'] }}">{{ $card['client'] }}</flux:text>
+                                                    @endif
+
+                                                    @if ($clientEmail)
+                                                        <flux:text class="m-0! truncate text-[11px] leading-tight! text-zinc-400! dark:text-zinc-500!" title="{{ $clientEmail }}">{{ $clientEmail }}</flux:text>
+                                                    @endif
                                                 </div>
 
                                                 {{-- .stop : évite de déclencher la navigation de la carte --}}
-                                                <div class="flex shrink-0 items-center gap-1.5" @click.stop @keydown.enter.stop @keydown.space.stop draggable="false">
+                                                <div class="flex shrink-0 items-center gap-1" @click.stop @keydown.enter.stop @keydown.space.stop draggable="false">
                                                     @if ($assigneeName)
                                                         <flux:avatar
                                                             size="xs"

@@ -75,7 +75,7 @@ new class extends Component
 };
 ?>
 
-<div class="flex flex-col gap-4" @if (! $loaded) wire:init="loadProjects" @endif>
+<div class="flex flex-col gap-3" @if (! $loaded) wire:init="loadProjects" @endif>
     @php
         // Pastilles : attente = orange, en cours = bleu, clôturé = vert (grisées quand la valeur est 0)
         $stats = [
@@ -96,15 +96,15 @@ new class extends Component
             ],
         ];
 
-        $tagBase  = 'inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide';
+        $tagBase  = 'inline-flex items-center gap-1 rounded-sm border px-1 py-px text-[10px] font-medium uppercase tracking-wide';
         $tagEmpty = 'border-zinc-200 bg-zinc-50 text-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-500';
     @endphp
 
     {{-- En-tête de section : titre + description, actualiser à droite --}}
     <div class="flex items-start justify-between gap-4">
-        <div class="space-y-1">
+        <div class="space-y-0.5">
             <h2 class="text-sm font-medium text-zinc-900 dark:text-white">{{ __('Projets') }}</h2>
-            <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Tickets en attente, en cours et clôturés par projet.') }}</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('Tickets en attente, en cours et clôturés par projet.') }}</p>
         </div>
 
         @if ($loaded)
@@ -124,14 +124,16 @@ new class extends Component
 
     @if (! $loaded)
         {{-- Squelettes pendant le chargement initial --}}
-        <div class="grid animate-pulse gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+        <div class="grid animate-pulse gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5 min-[1800px]:grid-cols-6">
             @foreach (range(1, 5) as $i)
-                <div wire:key="sk-project-{{ $i }}" class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-800">
-                    <div class="h-3 w-24 rounded bg-zinc-200 dark:bg-zinc-700"></div>
-                    <div class="mt-3 h-8 w-16 rounded bg-zinc-200 dark:bg-zinc-700"></div>
-                    <div class="mt-4 flex gap-2">
+                <div wire:key="sk-project-{{ $i }}" class="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 dark:border-zinc-700 dark:bg-zinc-800">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="h-3 w-24 rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                        <div class="h-5 w-10 rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                    </div>
+                    <div class="mt-2 flex gap-1.5">
                         @foreach (range(1, 3) as $j)
-                            <div wire:key="sk-project-{{ $i }}-stat-{{ $j }}" class="h-5 w-16 rounded-sm bg-zinc-100 dark:bg-zinc-700/50"></div>
+                            <div wire:key="sk-project-{{ $i }}-stat-{{ $j }}" class="h-4 w-14 rounded-sm bg-zinc-100 dark:bg-zinc-700/50"></div>
                         @endforeach
                     </div>
                 </div>
@@ -149,7 +151,7 @@ new class extends Component
         <div
             wire:loading.class="opacity-60"
             wire:target="refresh"
-            class="grid gap-4 transition-opacity md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5"
+            class="grid gap-3 transition-opacity md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5 min-[1800px]:grid-cols-6"
         >
             @foreach ($projects as $project)
                 @php
@@ -164,41 +166,39 @@ new class extends Component
                     wire:key="project-{{ $project['id'] }}"
                     href="{{ route('kanban', ['project' => $project['id']]) }}"
                     wire:navigate
-                    class="block rounded-lg border border-zinc-200 bg-white p-5 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700/40"
+                    class="block rounded-lg border border-zinc-200 bg-white px-3 py-2.5 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700/40"
                 >
-                    {{-- Libellé : nom du projet en petites capitales + état --}}
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="truncate text-[11px] font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
-                                {{ $project['name'] ?? '' }}
-                            </div>
+                    {{-- Ligne 1 : état + nom (+ code) à gauche, total à droite --}}
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex min-w-0 items-center gap-2">
+                            <span @class([
+                                'size-2 shrink-0 rounded-full',
+                                'bg-emerald-500' => $active,
+                                'bg-zinc-300 dark:bg-zinc-600' => ! $active,
+                            ]) title="{{ $active ? __('Actif') : __('Inactif') }}"></span>
 
-                            @if (! empty($project['code']))
-                                <div class="mt-0.5 text-[10px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500">{{ $project['code'] }}</div>
-                            @endif
+                            <div class="min-w-0 truncate text-[11px] font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+                                {{ $project['name'] ?? '' }}
+                                @if (! empty($project['code']))
+                                    <span class="ml-1 text-[10px] text-zinc-400 dark:text-zinc-500">{{ $project['code'] }}</span>
+                                @endif
+                            </div>
                         </div>
 
-                        <span @class([
-                            'size-2 shrink-0 rounded-full mt-1',
-                            'bg-emerald-500' => $active,
-                            'bg-zinc-300 dark:bg-zinc-600' => ! $active,
-                        ]) title="{{ $active ? __('Actif') : __('Inactif') }}"></span>
+                        <div class="shrink-0 text-xl font-bold leading-none tabular-nums text-zinc-900 dark:text-white" title="{{ __('Total') }}">
+                            {{ number_format($total, 0, ',', ' ') }}
+                        </div>
                     </div>
 
-                    {{-- Valeur principale : total des tickets du projet --}}
-                    <div class="mt-2 text-3xl font-bold tabular-nums text-zinc-900 dark:text-white">
-                        {{ number_format($total, 0, ',', ' ') }}
-                    </div>
-
-                    {{-- Pastilles par statut --}}
-                    <div class="mt-3 flex flex-wrap gap-2">
+                    {{-- Ligne 2 : pastilles par statut --}}
+                    <div class="mt-2 flex flex-wrap gap-1.5">
                         @foreach ($stats as $field => $s)
                             @php $value = (int) ($project[$field] ?? 0); @endphp
 
                             <span class="{{ $tagBase }} {{ $value > 0 ? $s['tag'] : $tagEmpty }}">
                                 <span class="tabular-nums">{{ number_format($value, 0, ',', ' ') }}</span>
                                 <span>{{ $s['label'] }}</span>
-                                <flux:icon :name="$s['icon']" variant="micro" class="size-3.5" />
+                                <flux:icon :name="$s['icon']" variant="micro" class="size-3" />
                             </span>
                         @endforeach
                     </div>
