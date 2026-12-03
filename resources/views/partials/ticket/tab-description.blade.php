@@ -63,6 +63,80 @@
     $lastDate = $lastMessage['date'] ?? $lastMessage['created_at'] ?? null;
 @endphp
 
+{{-- ───────────── Jodit : mode sombre aligné sur les cartes ─────────────
+     Les popups/dialogues sont rattachés au <body> : sélecteurs globaux pour eux. --}}
+<style>
+    /* Conteneur, barre d'outils, zone d'écriture */
+    .dark #note-card .jodit-container:not(.jodit_inline) {
+        background: #27272a;
+        border-color: rgb(255 255 255 / .10);
+    }
+    .dark #note-card .jodit-toolbar__box,
+    .dark #note-card .jodit-toolbar-editor-collection,
+    .dark #note-card .jodit-ui-group {
+        background: #27272a !important;
+        border-color: rgb(255 255 255 / .10) !important;
+    }
+    .dark #note-card .jodit-workplace,
+    .dark #note-card .jodit-wysiwyg {
+        background: #27272a;
+        color: #f4f4f5;
+    }
+    .dark #note-card .jodit-wysiwyg a { color: #38bdf8; }
+    .dark #note-card .jodit-placeholder { color: #71717a; }
+
+    /* Boutons de la barre d'outils */
+    .dark #note-card .jodit-toolbar-button__button,
+    .dark #note-card .jodit-toolbar-button__trigger,
+    .dark #note-card .jodit-toolbar-button svg {
+        color: #d4d4d8;
+        fill: #d4d4d8;
+        stroke: #d4d4d8;
+    }
+    .dark #note-card .jodit-toolbar-button:hover:not([disabled]) {
+        background: rgb(255 255 255 / .08);
+    }
+    .dark #note-card .jodit-toolbar-button_active,
+    .dark #note-card .jodit-toolbar-button[aria-pressed="true"] {
+        background: rgb(255 255 255 / .14);
+    }
+    .dark #note-card .jodit-toolbar__box .jodit-ui-separator {
+        border-color: rgb(255 255 255 / .10);
+    }
+
+    /* Barre de statut + mode source */
+    .dark #note-card .jodit-status-bar {
+        background: #18181b;
+        border-color: rgb(255 255 255 / .10);
+        color: #a1a1aa;
+    }
+    .dark #note-card .jodit-source__mirror,
+    .dark #note-card .jodit-source__mirror * {
+        background: #18181b;
+        color: #e4e4e7;
+    }
+
+    /* Popups / listes déroulantes / dialogues (rattachés au <body>) */
+    .dark .jodit-popup__content,
+    .dark .jodit-popup .jodit-ui-group,
+    .dark .jodit-dialog__panel {
+        background: #27272a;
+        color: #f4f4f5;
+        border-color: rgb(255 255 255 / .10);
+    }
+    .dark .jodit-popup__content input,
+    .dark .jodit-popup__content .jodit-input,
+    .dark .jodit-dialog__panel input {
+        background: #18181b;
+        color: #f4f4f5;
+        border-color: rgb(255 255 255 / .15);
+    }
+    .dark .jodit-popup__content label,
+    .dark .jodit-popup__content .jodit-toolbar-button__text {
+        color: #d4d4d8;
+    }
+</style>
+
 <div class="space-y-4">
 
     {{-- ───────────── En-tête compact, dans une carte ───────────── --}}
@@ -295,12 +369,20 @@
                 x-data="{
                     value: @entangle('note'),
                     editor: null,
+                    observer: null,
+                    isDark() {
+                        return document.documentElement.classList.contains('dark');
+                    },
+                    applyTheme() {
+                        if (! this.editor) return;
+                        const dark = this.isDark();
+                        this.editor.o.theme = dark ? 'dark' : 'default'; // popups créés ensuite
+                        this.editor.container.classList.toggle('jodit_theme_dark', dark);
+                    },
                     init() {
-                        const dark = document.documentElement.classList.contains('dark');
-
                         this.editor = Jodit.make(this.$refs.editor, {
                             language: 'fr',
-                            theme: dark ? 'dark' : 'default',
+                            theme: this.isDark() ? 'dark' : 'default',
                             height: 200,
                             minHeight: 160,
                             placeholder: @js(__('Écrire une note…')),
@@ -329,8 +411,17 @@
                         this.$watch('value', (v) => {
                             if ((v ?? '') !== this.editor.value) this.editor.value = v ?? '';
                         });
+
+                        // Suit le basculement clair/sombre en direct
+                        this.observer = new MutationObserver(() => this.applyTheme());
+                        this.observer.observe(document.documentElement, {
+                            attributes: true,
+                            attributeFilter: ['class'],
+                        });
+                        this.applyTheme();
                     },
                     destroy() {
+                        this.observer?.disconnect();
                         this.editor?.destruct();
                     },
                 }"
